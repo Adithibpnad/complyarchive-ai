@@ -116,28 +116,4 @@ The `RiskScoringService` mimics AI-assisted compliance review with explainable r
 - Messages in regulated regions add a small score bump.
 - The system labels messages as SAFE, REVIEW, or HIGH_RISK.
 
-## Interview demo flow
-1. Start the backend and frontend.
-2. Log in through the mock analyst page.
-3. Show seeded dashboard metrics.
-4. Search for terms like `guaranteed return`, `off-channel`, or `personal WhatsApp`.
-5. Open a risky message and explain the score reasons.
-6. Clear one message and escalate another in the review queue.
-7. Create a new message from the ingestion form and show the dashboard update.
 
-## Talking points for resume or interview
-- Built a Java Spring Boot backend for a compliance communication archive.
-- Designed REST endpoints for ingestion, search, review, and dashboard analytics.
-- Used MongoDB to store message records and metadata.
-- Implemented explainable AI-style risk scoring using rule-based detection.
-- Structured backend services around scoring, search, and review workflow separation.
-- Added unit tests for risk scoring and startup seed data for demos.
-- Created a professional frontend for analyst workflows using TypeScript-style models and API services.
-
-## Easy one-hour scope
-If you truly want to finish this quickly, build and demo in this order:
-1. Run MongoDB.
-2. Run Spring Boot backend.
-3. Open the static frontend.
-4. Demo dashboard, search, and review queue.
-5. Skip Docker on first pass and add it later.
