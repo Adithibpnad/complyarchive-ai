@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: complyarchive-ai
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/complyarchive_ai}
+server:
+  port: 8080
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

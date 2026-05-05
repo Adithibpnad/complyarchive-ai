@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComplyArchive AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg:#f4f7f9; --surface:#ffffff; --surface-2:#eef4f6; --text:#1c2833; --muted:#62707c; --border:#d8e1e6;
+      --primary:#0d6e78; --primary-dark:#084b52; --success:#2f855a; --warning:#b7791f; --danger:#b83280;
+      --radius:16px; --shadow:0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}
+    .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    .sidebar{background:#0f1720;color:#dce6eb;padding:24px;display:flex;flex-direction:column;gap:24px}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:700}
+    .logo svg{width:34px;height:34px}
+    .nav button{width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:12px 14px;border-radius:12px;margin-bottom:8px;font-weight:600}
+    .nav button.active,.nav button:hover{background:rgba(13,110,120,.18);color:#fff}
+    .main{padding:24px 28px;overflow:auto}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .topbar h1{font-size:28px;margin:0}.muted{color:var(--muted)}
+    .grid{display:grid;gap:18px}.cards{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:22px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .metric{font-size:30px;font-weight:700;margin-top:10px}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .safe{background:#e6f6ec;color:var(--success)} .review{background:#fff5e6;color:var(--warning)} .high{background:#fae7f2;color:var(--danger)}
+    table{width:100%;border-collapse:collapse;font-size:14px} th,td{padding:12px;border-bottom:1px solid var(--border);vertical-align:top;text-align:left}
+    th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+    .layout-2{grid-template-columns:2fr 1fr}.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+    textarea{min-height:120px;resize:vertical}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .btn{background:var(--primary);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+    .btn.secondary{background:#e7f1f2;color:var(--primary-dark)} .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .pill{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--surface-2);font-weight:700}.hidden{display:none}
+    .login{max-width:420px;margin:8vh auto;background:var(--surface);padding:28px;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--border)}
+    .section{display:none}.section.active{display:block}
+    .detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .detail-item{background:var(--surface-2);padding:14px;border-radius:14px}
+    @media (max-width: 960px){.app{grid-template-columns:1fr}.sidebar{padding:16px}.main{padding:18px}.layout-2,.form-grid,.detail-list{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <div class="logo">
+    <svg viewBox="0 0 64 64" fill="none" aria-label="ComplyArchive AI logo"><rect x="8" y="10" width="48" height="44" rx="10" stroke="currentColor" stroke-width="6"/><path d="M22 30h20M22 40h14M40 18v16" stroke="#0d6e78" stroke-width="6" stroke-linecap="round"/></svg>
+    <div><div>ComplyArchive AI</div><div class="muted" style="font-size:12px">Compliance review workspace</div></div>
+  </div>
+  <h2>Analyst login</h2>
+  <p class="muted">Mock login for demo. Use any email and password.</p>
+  <div class="grid" style="gap:12px;margin:18px 0">
+    <input id="email" placeholder="analyst@complyarchive.ai" />
+    <input type="password" placeholder="Enter password" />
+    <button class="btn" onclick="startApp()">Sign in</button>
+  </div>
+</div>
+
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" fill="none" aria-label="ComplyArchive AI logo"><rect x="8" y="10" width="48" height="44" rx="10" stroke="currentColor" stroke-width="6"/><path d="M22 30h20M22 40h14M40 18v16" stroke="#58bac4" stroke-width="6" stroke-linecap="round"/></svg>
+      <div><div>ComplyArchive AI</div><div class="muted" style="font-size:12px;color:#8ea2ae">Enterprise archive</div></div>
+    </div>
+    <div class="nav">
+      <button class="active" data-section="dashboard">Dashboard</button>
+      <button data-section="ingest">Ingestion</button>
+      <button data-section="archive">Archive</button>
+      <button data-section="investigation">Investigation</button>
+      <button data-section="review">Review Queue</button>
+      <button data-section="detail">Message Detail</button>
+    </div>
+    <div class="card" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);box-shadow:none;color:#dce6eb">
+      <div class="muted" style="color:#8ea2ae">Demo workflow</div>
+      <div style="margin-top:8px;font-size:14px;line-height:1.6">1. Seeded messages load from Spring Boot API.<br>2. Analysts search and inspect risky records.<br>3. Review actions update message history.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="muted">AI-assisted archive for regulated communications</div>
+      </div>
+      <button class="btn secondary" onclick="refreshAll()">Refresh data</button>
+    </div>
+
+    <section id="dashboard" class="section active">
+      <div class="grid cards" id="kpiCards"></div>
+      <div class="grid layout-2">
+        <div class="card">
+          <div class="panel-title"><strong>Recent suspicious messages</strong><span class="pill">Top 5</span></div>
+          <table><thead><tr><th>Channel</th><th>Sender</th><th>Risk</th><th>Reason</th></tr></thead><tbody id="recentTable"></tbody></table>
+        </div>
+        <div class="card">
+          <div class="panel-title"><strong>Risky channels</strong><span class="pill">Chart</span></div>
+          <canvas id="channelChart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="ingest" class="section">
+      <div class="card">
+        <div class="panel-title"><strong>Ingest communication record</strong><span class="pill">POST /api/messages</span></div>
+        <form id="ingestForm" class="grid form-grid">
+          <select name="channel"><option>EMAIL</option><option>SMS</option><option>WHATSAPP</option><option>TEAMS</option><option>SLACK</option><option>VOICE_TRANSCRIPT</option></select>
+          <input name="region" placeholder="Region (US, UK, IN)" />
+          <input name="sender" placeholder="Sender" />
+          <input name="recipient" placeholder="Recipient" />
+          <input name="timestamp" type="datetime-local" />
+          <div></div>
+          <textarea name="content" style="grid-column:1/-1" placeholder="Message content"></textarea>
+          <button class="btn" type="submit" style="width:max-content">Archive message</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="archive" class="section">
+      <div class="card">
+        <div class="panel-title"><strong>Message archive</strong><span class="pill">Full list</span></div>
+        <table><thead><tr><th>Channel</th><th>Sender</th><th>Recipient</th><th>Risk</th><th>Status</th><th>Action</th></tr></thead><tbody id="archiveTable"></tbody></table>
+      </div>
+    </section>
+
+    <section id="investigation" class="section">
+      <div class="card">
+        <div class="panel-title"><strong>Search and filter</strong><span class="pill">Investigation view</span></div>
+        <div class="grid form-grid" style="margin-bottom:16px">
+          <input id="searchQuery" placeholder="Search content" />
+          <input id="searchSender" placeholder="Filter by sender" />
+          <select id="searchChannel"><option value="">All channels</option><option>EMAIL</option><option>SMS</option><option>WHATSAPP</option><option>TEAMS</option><option>SLACK</option><option>VOICE_TRANSCRIPT</option></select>
+          <select id="searchRisk"><option value="">All risk levels</option><option>SAFE</option><option>REVIEW</option><option>HIGH_RISK</option></select>
+        </div>
+        <div class="row-actions" style="margin-bottom:16px"><button class="btn" onclick="runSearch()">Search</button><button class="btn secondary" onclick="loadArchiveRows(window.messagesCache || [])">Reset</button></div>
+        <table><thead><tr><th>Timestamp</th><th>Channel</th><th>Sender</th><th>Risk</th><th>Snippet</th></tr></thead><tbody id="investigationTable"></tbody></table>
+      </div>
+    </section>
+
+    <section id="review" class="section">
+      <div class="card">
+        <div class="panel-title"><strong>Flagged review queue</strong><span class="pill">Reviewer workflow</span></div>
+        <table><thead><tr><th>Sender</th><th>Channel</th><th>Risk</th><th>Reasons</th><th>Action</th></tr></thead><tbody id="reviewTable"></tbody></table>
+      </div>
+    </section>
+
+    <section id="detail" class="section">
+      <div class="card">
+        <div class="panel-title"><strong>Message detail</strong><span class="pill">Record drill-down</span></div>
+        <div id="detailContent" class="muted">Select a message from the archive or review queue to inspect metadata, risk reasons, and review history.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  let chart;
+  let selectedMessage = null;
+  const API = 'http://localhost:8080/api';
+
+  function startApp() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    setupNavigation();
+    refreshAll();
+  }
+
+  function setupNavigation() {
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.section).classList.add('active');
+        document.getElementById('pageTitle').textContent = btn.textContent;
+      };
+    });
+
+    document.getElementById('ingestForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const payload = Object.fromEntries(form.entries());
+      payload.timestamp = new Date(payload.timestamp).toISOString();
+      await fetch(`${API}/messages`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+      e.target.reset();
+      refreshAll();
+      alert('Message archived successfully.');
+    });
+  }
+
+  async function refreshAll() {
+    const [summaryRes, messagesRes, flaggedRes] = await Promise.all([
+      fetch(`${API}/dashboard/summary`), fetch(`${API}/messages`), fetch(`${API}/messages/flagged`)
+    ]);
+    const summary = await summaryRes.json();
+    const messages = await messagesRes.json();
+    const flagged = await flaggedRes.json();
+    window.messagesCache = messages;
+    renderDashboard(summary);
+    loadArchiveRows(messages);
+    loadInvestigationRows(messages);
+    loadReviewRows(flagged);
+  }
+
+  function riskClass(level){ return level === 'HIGH_RISK' ? 'high' : level === 'REVIEW' ? 'review' : 'safe'; }
+
+  function renderDashboard(summary) {
+    document.getElementById('kpiCards').innerHTML = `
+      <div class="card"><div class="muted">Total archived</div><div class="metric">${summary.totalArchivedMessages}</div></div>
+      <div class="card"><div class="muted">Flagged messages</div><div class="metric">${summary.flaggedMessagesCount}</div></div>
+      <div class="card"><div class="muted">Safe messages</div><div class="metric">${summary.safeMessagesCount}</div></div>
+      <div class="card"><div class="muted">Top risky channel</div><div class="metric">${Object.keys(summary.topRiskyChannels)[0] || 'N/A'}</div></div>`;
+
+    document.getElementById('recentTable').innerHTML = summary.recentSuspiciousMessages.map(m => `
+      <tr><td>${m.channel}</td><td>${m.sender}</td><td><span class="badge ${riskClass(m.riskLevel)}">${m.riskLevel} · ${m.riskScore}</span></td><td>${m.flaggedReasons[0]}</td></tr>`).join('');
+
+    const labels = Object.keys(summary.topRiskyChannels);
+    const values = Object.values(summary.topRiskyChannels);
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('channelChart'), {
+      type:'bar',
+      data:{labels, datasets:[{label:'Flagged messages', data:values, backgroundColor:'#0d6e78', borderRadius:8}]},
+      options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}
+    });
+  }
+
+  function loadArchiveRows(messages) {
+    const rows = messages.map(m => `
+      <tr>
+        <td>${m.channel}</td><td>${m.sender}</td><td>${m.recipient}</td>
+        <td><span class="badge ${riskClass(m.riskLevel)}">${m.riskLevel} · ${m.riskScore}</span></td>
+        <td>${m.reviewStatus}</td>
+        <td><button class="btn secondary" onclick='showDetail(${JSON.stringify('@@ID@@')})'>Inspect</button></td>
+      </tr>` .replace('@@ID@@', m.id)).join('');
+    document.getElementById('archiveTable').innerHTML = rows;
+    document.getElementById('investigationTable').innerHTML = messages.map(m => `
+      <tr><td>${new Date(m.timestamp).toLocaleString()}</td><td>${m.channel}</td><td>${m.sender}</td><td><span class="badge ${riskClass(m.riskLevel)}">${m.riskLevel}</span></td><td>${m.content.slice(0,90)}...</td></tr>`).join('');
+  }
+
+  function loadInvestigationRows(messages) {
+    document.getElementById('investigationTable').innerHTML = messages.map(m => `
+      <tr><td>${new Date(m.timestamp).toLocaleString()}</td><td>${m.channel}</td><td>${m.sender}</td><td><span class="badge ${riskClass(m.riskLevel)}">${m.riskLevel}</span></td><td>${m.content.slice(0,90)}...</td></tr>`).join('');
+  }
+
+  async function runSearch() {
+    const params = new URLSearchParams();
+    [['query','searchQuery'],['sender','searchSender'],['channel','searchChannel'],['riskLevel','searchRisk']].forEach(([api,id]) => {
+      const value = document.getElementById(id).value;
+      if (value) params.append(api, value);
+    });
+    const response = await fetch(`${API}/messages/search?${params.toString()}`);
+    const messages = await response.json();
+    loadInvestigationRows(messages);
+  }
+
+  function loadReviewRows(messages) {
+    document.getElementById('reviewTable').innerHTML = messages.map(m => `
+      <tr>
+        <td>${m.sender}</td>
+        <td>${m.channel}</td>
+        <td><span class="badge ${riskClass(m.riskLevel)}">${m.riskLevel} · ${m.riskScore}</span></td>
+        <td>${m.flaggedReasons.join('<br>')}</td>
+        <td class="row-actions">
+          <button class="btn secondary" onclick='showDetail(${JSON.stringify('@@ID@@')})'>Open</button>
+          <button class="btn" onclick='reviewMessage(${JSON.stringify('@@ID2@@')}, "CLEARED")'>Clear</button>
+          <button class="btn" style="background:#b83280" onclick='reviewMessage(${JSON.stringify('@@ID3@@')}, "ESCALATED")'>Escalate</button>
+        </td>
+      </tr>`
+      .replace('@@ID@@', m.id).replace('@@ID2@@', m.id).replace('@@ID3@@', m.id)).join('');
+  }
+
+  async function reviewMessage(id, status) {
+    const notes = prompt(`Add reviewer notes for ${status.toLowerCase()}:`) || `${status} by demo analyst`;
+    await fetch(`${API}/messages/${id}/review`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reviewStatus:status, reviewerNotes:notes}) });
+    refreshAll();
+  }
+
+  function showDetail(id) {
+    const message = (window.messagesCache || []).find(item => item.id === id);
+    if (!message) return;
+    selectedMessage = message;
+    document.querySelector('[data-section="detail"]').click();
+    document.getElementById('detailContent').innerHTML = `
+      <div class="detail-list">
+        <div class="detail-item"><strong>Channel</strong><div>${message.channel}</div></div>
+        <div class="detail-item"><strong>Risk</strong><div><span class="badge ${riskClass(message.riskLevel)}">${message.riskLevel} · ${message.riskScore}</span></div></div>
+        <div class="detail-item"><strong>Sender</strong><div>${message.sender}</div></div>
+        <div class="detail-item"><strong>Recipient</strong><div>${message.recipient}</div></div>
+        <div class="detail-item"><strong>Timestamp</strong><div>${new Date(message.timestamp).toLocaleString()}</div></div>
+        <div class="detail-item"><strong>Region</strong><div>${message.region}</div></div>
+      </div>
+      <div class="card" style="margin-top:16px;background:var(--surface-2);box-shadow:none"><strong>Content</strong><p>${message.content}</p></div>
+      <div class="card" style="margin-top:16px;background:var(--surface-2);box-shadow:none"><strong>Flag reasons</strong><ul>${message.flaggedReasons.map(r => `<li>${r}</li>`).join('')}</ul></div>
+      <div class="card" style="margin-top:16px;background:var(--surface-2);box-shadow:none"><strong>Review history</strong><div>${(message.reviewHistory || []).length ? message.reviewHistory.map(item => `<div>${item.status} · ${item.notes} · ${new Date(item.reviewedAt).toLocaleString()}</div>`).join('') : 'No reviewer actions yet.'}</div></div>`;
+  }
+</script>
+</body>
+</html>
